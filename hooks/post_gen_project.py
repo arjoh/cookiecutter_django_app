@@ -1,12 +1,7 @@
-import os
 import subprocess
 from urllib.parse import urlparse
-from pathlib import Path
 
 from cookiecutter import __version__ as cookiecutter_version
-
-if "{{ cookiecutter.use_argparse }}".lower() != "y":
-    os.remove(Path("{{ cookiecutter.project_slug }}", "__main__.py"))
 
 try:
     url = urlparse("{{cookiecutter._template}}")

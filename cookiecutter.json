@@ -1,11 +1,12 @@
 {
-  "project_name": "Project name",
-  "project_slug": "{{ cookiecutter.project_name.lower()|replace(' ', '_')|replace('-', '_')|replace('.', '_')|trim() }}",
-  "description": "Project description",
+  "app_title": "App Title",
+  "app_label": "{{ cookiecutter.app_title.lower() | replace(' ', '') }}",
+  "app_name": "django_{{ cookiecutter.app_label.lower() }}",
+  "__app_name_camel": "{{ cookiecutter.app_title.replace(' ','-').split('-')|map('capitalize')|join }}",
+  "description": "App Description",
   "author_name": "Arjo Hooimeijer",
   "domain_name": "gmail.com",
   "email": "{{ cookiecutter.author_name.lower() | trim() |replace(' ', '-') }}@{{ cookiecutter.domain_name.lower() | trim() }}",
   "version": "0.1.0",
-  "use_argparse": "y",
-  "init_git": "y"
+  "init_git": "n"
 }
