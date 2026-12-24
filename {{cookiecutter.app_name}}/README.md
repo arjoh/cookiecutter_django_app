@@ -46,6 +46,7 @@ project, direnv restores your previous environment. Create your own `.env` with
 `KEY=value` entries as needed; it is ignored by Git. If changes to `.env` are not
 picked up, run `direnv reload`. Keep `.envrc` in version control, without secrets.
 Without direnv, continue to use `poetry run` as usual.
+{% if cookiecutter.project_type == 'site' -%}
 ## Run locally
 
 ```sh
@@ -59,27 +60,41 @@ Open http://127.0.0.1:8000/; Django Admin is at `/admin/`.
 The Ninja API is at `/api/`, with development docs at `/api/docs`.
 {% endif %}
 
-`config/` holds the standalone project configuration, while
-`{{ cookiecutter.app_name }}/` is the reusable app package. Define project-overridable
-app defaults in `conf.py` and add models and admin registrations in their packages.
-Import each model in `models/__init__.py` and each admin module in
-`admin/__init__.py` for Django discovery.
-
-For another Django project, install the app package and add its AppConfig to
-`INSTALLED_APPS`. Include its app URLs if needed. The standalone `config/`
-package is not included in the distributable wheel.
+`config/` holds the site configuration, while `{{ cookiecutter.app_name }}/`
+contains the single Django app. Both packages are included in the site wheel.
 
 Copy `.env.example` to `.env` for optional direnv, or export the settings yourself.
 Django-environ parses environment variables; it does not implicitly load a
 .env file. Production requires `DJANGO_SECRET_KEY`, `DATABASE_URL` and suitable
 hosts. Install the database driver for your selected backend, configure static
 files and deploy behind HTTPS. SQLite is the local debug default.
-Tests use an isolated in-memory SQLite database.
+{% else -%}
+## Install the app in a Django project
+
+Install the app package in your host project, then add
+`{{ cookiecutter.app_name }}.apps.{{ cookiecutter.__app_name_camel }}Config`
+to its `INSTALLED_APPS`. Include the app URLconf with
+`include("{{ cookiecutter.app_name }}.urls")` if needed.
+{% if cookiecutter.use_ninja == 'y' -%}
+For Django Ninja, import `router` from `{{ cookiecutter.app_name }}.api` and
+register it on the host project's `NinjaAPI` with `api.add_router("/prefix", router)`.
+{% endif %}
+
+There is no standalone site, `manage.py` or production database configuration.
+Use `poetry run pytest` to test the app against the minimal host in
+`tests/settings.py` and `tests/urls.py`. Only the reusable app package is
+included in the wheel.
+{% endif %}
+
+Define project-overridable app defaults in `conf.py` and add models and admin
+registrations in their respective packages. Import each model in
+`models/__init__.py` and each admin module in `admin/__init__.py` for Django
+discovery. Tests use an isolated in-memory SQLite database.
 
 ## Debug in VS Code
 
 Install the Python and Python Debugger extensions. Use **Python: Select
 Interpreter** to select the environment shown by
-`poetry env info --executable`. Choose **Python: Current File** or **Django: Runserver** under **Run and Debug**, then press **F5**. Use **Debug Test** in
+`poetry env info --executable`. Choose **Python: Current File**{% if cookiecutter.project_type == 'site' %} or **Django: Runserver**{% endif %} under **Run and Debug**, then press **F5**. Use **Debug Test** in
 the Testing view to step through pytest tests.
 

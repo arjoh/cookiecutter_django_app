@@ -1,10 +1,20 @@
+{% if cookiecutter.use_ninja == 'y' -%}
+from django.conf import settings
+{% endif -%}
 from django.contrib import admin
 from django.urls import include, path
-
 {% if cookiecutter.use_ninja == 'y' -%}
-from {{ cookiecutter.app_name }}.api import api
+from ninja import NinjaAPI
 
-{% endif -%}
+from {{ cookiecutter.app_name }}.api import router
+
+api = NinjaAPI(
+    title={{ cookiecutter.app_title | tojson }},
+    version={{ cookiecutter.version | tojson }},
+    docs_url="/docs" if settings.DEBUG else None,
+)
+api.add_router("", router)
+{% endif %}
 urlpatterns = [
     path("admin/", admin.site.urls),
     {% if cookiecutter.use_ninja == 'y' -%}

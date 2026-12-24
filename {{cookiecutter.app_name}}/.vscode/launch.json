@@ -1,6 +1,7 @@
 {
   "version": "0.2.0",
   "configurations": [
+    {% if cookiecutter.project_type == 'site' -%}
     {
       "name": "Django: Runserver",
       "type": "debugpy",
@@ -11,6 +12,7 @@
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal"
     },
+    {% endif -%}
     {
       "name": "Python: Current File",
       "type": "debugpy",

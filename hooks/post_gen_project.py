@@ -5,7 +5,14 @@ from urllib.parse import urlparse
 
 from cookiecutter import __version__ as cookiecutter_version
 
-Path("manage.py").chmod(0o755)
+if {{ cookiecutter.project_type | tojson }} == "site":
+    Path("manage.py").chmod(0o755)
+    Path("tests/settings.py").unlink()
+    Path("tests/urls.py").unlink()
+else:
+    Path("manage.py").unlink()
+    Path(".env.example").unlink()
+    shutil.rmtree("config")
 if {{ cookiecutter.use_ninja | tojson }} == "n":
     shutil.rmtree(Path({{ cookiecutter.app_name | tojson }}, "api"))
 

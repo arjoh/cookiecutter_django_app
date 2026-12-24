@@ -10,14 +10,16 @@ readme = "README.md"
 requires-python = ">=3.14,<4"
 dependencies = [
   "Django>=5.2.8,<5.3",
+{% if cookiecutter.project_type == 'site' -%}
   "django-environ>=0.12,<1",
+{% endif -%}
 {% if cookiecutter.use_ninja == 'y' -%}
   "django-ninja>=1.4,<2",
 {% endif -%}
 ]
 
 [tool.poetry]
-packages = [{ include = "{{ cookiecutter.app_name }}" }]
+packages = [{ include = "{{ cookiecutter.app_name }}" }{% if cookiecutter.project_type == 'site' %}, { include = "config" }{% endif %}]
 
 [tool.poetry.group.dev.dependencies]
 black = "^26.10.1"
@@ -43,5 +45,6 @@ line_length = 79
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-DJANGO_SETTINGS_MODULE = "config.test_settings"
-addopts = "--cov={{ cookiecutter.app_name }} --cov=config --cov-report=term-missing --cov-report=xml"
+pythonpath = ["."]
+DJANGO_SETTINGS_MODULE = "{% if cookiecutter.project_type == 'site' %}config.test_settings{% else %}tests.settings{% endif %}"
+addopts = "--cov={{ cookiecutter.app_name }} {% if cookiecutter.project_type == 'site' %}--cov=config {% endif %}--cov-report=term-missing --cov-report=xml"
