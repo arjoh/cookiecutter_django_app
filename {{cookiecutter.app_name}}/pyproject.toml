@@ -1,0 +1,47 @@
+{%- macro toml_string(value) -%}
+"{{ value | replace('\\', '\\\\') | replace('"', '\\"') | replace('\n', '\\n') | replace('\r', '\\r') | replace('\t', '\\t') }}"
+{%- endmacro %}
+[project]
+name = {{ toml_string(cookiecutter.app_name) }}
+version = {{ toml_string(cookiecutter.version) }}
+description = {{ toml_string(cookiecutter.description) }}
+authors = [{ name = {{ toml_string(cookiecutter.author_name) }}, email = {{ toml_string(cookiecutter.email) }} }]
+readme = "README.md"
+requires-python = ">=3.14,<4"
+dependencies = [
+  "Django>=5.2.8,<5.3",
+  "django-environ>=0.12,<1",
+{% if cookiecutter.use_ninja == 'y' -%}
+  "django-ninja>=1.4,<2",
+{% endif -%}
+]
+
+[tool.poetry]
+packages = [{ include = "{{ cookiecutter.app_name }}" }]
+
+[tool.poetry.group.dev.dependencies]
+black = "^26.10.1"
+flake8 = "^7.5.0"
+isort = "^9.0.2"
+pre-commit = "^4.7.0"
+pytest = "^9.2.0"
+pytest-django = "^4.11"
+pytest-mock = "^3.17.0"
+pytest-cov = "^7.1.0"
+
+[build-system]
+requires = ["poetry-core>=2.5,<3"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.black]
+line-length = 79
+target-version = ["py314"]
+
+[tool.isort]
+profile = "black"
+line_length = 79
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+DJANGO_SETTINGS_MODULE = "config.test_settings"
+addopts = "--cov={{ cookiecutter.app_name }} --cov=config --cov-report=term-missing --cov-report=xml"
